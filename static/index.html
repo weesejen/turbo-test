@@ -62,8 +62,8 @@
     .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
     .btn-secondary { background: #f1f5f9; color: #475569; }
     .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
-    .btn-pdf { background: #16a34a; color: white; }
-    .btn-pdf:hover:not(:disabled) { background: #15803d; }
+    .btn-pdf { background: #2563eb; color: white; }
+    .btn-pdf:hover:not(:disabled) { background: #1d4ed8; }
 
     .btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
@@ -142,7 +142,7 @@
 </header>
 
 <main>
-  <h2>Artikel analysieren</h2>
+  <h2>Story analysieren</h2>
 
   <div id="error-box" class="error-box" style="display:none"></div>
 
@@ -172,11 +172,11 @@
 
     <div class="review-card">
       <div class="group" id="group-subjects">
-        <div class="group-title">Subjects / Themen</div>
+        <div class="group-title">Erststichwörter</div>
         <div class="chips" id="chips-subjects"></div>
       </div>
       <div class="group" id="group-keywords">
-        <div class="group-title">Keywords</div>
+        <div class="group-title">Weitere Stichwörter</div>
         <div class="chips" id="chips-keywords"></div>
       </div>
       <div class="group" id="group-genre">
@@ -192,7 +192,7 @@
         <div class="chips" id="chips-countries"></div>
       </div>
       <div class="group" id="group-locations">
-        <div class="group-title">Handlungsort</div>
+        <div class="group-title">Orte</div>
         <div class="chips" id="chips-locations"></div>
       </div>
       <div class="group" id="group-organizations">
@@ -250,8 +250,9 @@
       state.items = []
       idSeq = 0
 
+      const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
       const add = (category, label, code) => {
-        state.items.push({ id: idSeq++, category, label, code: code || null, accepted: true })
+        state.items.push({ id: idSeq++, category, label: capitalize(label), code: code || null, accepted: true })
       }
 
       ;(data.subjects || []).forEach(s => add('subjects', s.label, s.code))
@@ -361,13 +362,13 @@
 
     // Sections
     const sections = [
-      { key: 'subjects',      label: 'Subjects / Themen',  showCode: true  },
-      { key: 'keywords',      label: 'Keywords',           showCode: false },
-      { key: 'genre',         label: 'Genre',              showCode: true  },
-      { key: 'persons',       label: 'Personen',           showCode: false },
-      { key: 'countries',     label: 'Geo-Stichwörter',   showCode: false },
-      { key: 'locations',     label: 'Handlungsort',               showCode: false },
-      { key: 'organizations', label: 'Organisationen',             showCode: false },
+      { key: 'subjects',      label: 'Erststichwörter'    },
+      { key: 'keywords',      label: 'Weitere Stichwörter' },
+      { key: 'genre',         label: 'Genre'             },
+      { key: 'persons',       label: 'Personen'          },
+      { key: 'countries',     label: 'Geo-Stichwörter'  },
+      { key: 'locations',     label: 'Orte'              },
+      { key: 'organizations', label: 'Organisationen'    },
     ]
 
     sections.forEach(section => {
@@ -391,8 +392,8 @@
 
       items.forEach(item => {
         if (y > 270) { doc.addPage(); y = margin }
-        const text = section.showCode && item.code
-          ? `${item.code}  ${item.label}`
+        const text = item.code
+          ? `• ${item.label} (${item.code})`
           : `• ${item.label}`
         const lines = doc.splitTextToSize(text, contentW - 4)
         doc.text(lines, margin + 2, y)
