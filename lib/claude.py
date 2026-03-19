@@ -25,7 +25,8 @@ RESPONSE SCHEMA:
   "keywords": [string],
   "genre": {{"code": string, "label": string}} or null,
   "persons": [string],
-  "places": [string],
+  "countries": [string],
+  "locations": [string],
   "organizations": [string]
 }}
 
@@ -38,10 +39,11 @@ VALID GENRE CODES (use ONLY codes from this list):
 Rules:
 - title: 3–10 word descriptive title summarizing the article
 - subjects: pick 2–5 most relevant topics; prefer level-2 or level-3 codes over level-1
-- keywords: 5–10 specific, lowercase keywords; avoid repeating names already in persons/places/organizations
+- keywords: 5–10 specific, lowercase keywords; avoid repeating names already in persons/countries/locations/organizations
 - genre: pick exactly one genre from the list, or null if unclear
 - persons: full names of people mentioned
-- places: cities, regions, countries mentioned
+- countries: ONLY country names (e.g. Germany, France) — no cities, no regions
+- locations: specific places where the action/events happen (e.g. cities, buildings, streets, venues) — NOT countries
 - organizations: companies, institutions, government bodies mentioned
 - Do NOT invent codes not in the reference lists above
 - Return empty arrays for fields with no relevant values"""

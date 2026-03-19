@@ -172,11 +172,11 @@
 
     <div class="review-card">
       <div class="group" id="group-subjects">
-        <div class="group-title">Subjects / Themen</div>
+        <div class="group-title">Themen</div>
         <div class="chips" id="chips-subjects"></div>
       </div>
       <div class="group" id="group-keywords">
-        <div class="group-title">Keywords</div>
+        <div class="group-title">Stichwörter</div>
         <div class="chips" id="chips-keywords"></div>
       </div>
       <div class="group" id="group-genre">
@@ -187,9 +187,13 @@
         <div class="group-title">Personen</div>
         <div class="chips" id="chips-persons"></div>
       </div>
-      <div class="group" id="group-places">
-        <div class="group-title">Orte</div>
-        <div class="chips" id="chips-places"></div>
+      <div class="group" id="group-countries">
+        <div class="group-title">Geo-Stichwörter (Länder)</div>
+        <div class="chips" id="chips-countries"></div>
+      </div>
+      <div class="group" id="group-locations">
+        <div class="group-title">Handlungsort</div>
+        <div class="chips" id="chips-locations"></div>
       </div>
       <div class="group" id="group-organizations">
         <div class="group-title">Organisationen</div>
@@ -253,7 +257,8 @@
       ;(data.keywords || []).forEach(k => add('keywords', k, null))
       if (data.genre) add('genre', data.genre.label, data.genre.code)
       ;(data.persons || []).forEach(p => add('persons', p, null))
-      ;(data.places || []).forEach(p => add('places', p, null))
+      ;(data.countries || []).forEach(c => add('countries', c, null))
+      ;(data.locations || []).forEach(l => add('locations', l, null))
       ;(data.organizations || []).forEach(o => add('organizations', o, null))
 
       renderReview()
@@ -269,7 +274,7 @@
 
   // ── Render chips ─────────────────────────────────────────────────────────
   function renderReview() {
-    const categories = ['subjects', 'keywords', 'genre', 'persons', 'places', 'organizations']
+    const categories = ['subjects', 'keywords', 'genre', 'persons', 'countries', 'locations', 'organizations']
     categories.forEach(cat => {
       const container = document.getElementById('chips-' + cat)
       const items = state.items.filter(i => i.category === cat)
@@ -354,12 +359,13 @@
 
     // Sections
     const sections = [
-      { key: 'subjects',      label: 'Subjects / Themen',  showCode: true  },
-      { key: 'keywords',      label: 'Keywords',            showCode: false },
-      { key: 'genre',         label: 'Genre',               showCode: true  },
-      { key: 'persons',       label: 'Personen',            showCode: false },
-      { key: 'places',        label: 'Orte',                showCode: false },
-      { key: 'organizations', label: 'Organisationen',      showCode: false },
+      { key: 'subjects',      label: 'Themen',                     showCode: true  },
+      { key: 'keywords',      label: 'Stichwörter',                showCode: false },
+      { key: 'genre',         label: 'Genre',                      showCode: true  },
+      { key: 'persons',       label: 'Personen',                   showCode: false },
+      { key: 'countries',     label: 'Geo-Stichwörter (Länder)',   showCode: false },
+      { key: 'locations',     label: 'Handlungsort',               showCode: false },
+      { key: 'organizations', label: 'Organisationen',             showCode: false },
     ]
 
     sections.forEach(section => {
