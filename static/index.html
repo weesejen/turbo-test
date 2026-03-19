@@ -62,8 +62,6 @@
     .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
     .btn-secondary { background: #f1f5f9; color: #475569; }
     .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
-    .btn-pdf { background: #2563eb; color: white; }
-    .btn-pdf:hover:not(:disabled) { background: #1d4ed8; }
 
     .btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
@@ -107,7 +105,7 @@
     .chip {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 12px; border-radius: 999px; font-size: 0.8rem;
-      border: 1px solid #86efac; background: #f0fdf4; color: #166534;
+      border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155;
       transition: all 0.15s;
     }
     .chip.rejected {
@@ -122,7 +120,7 @@
       display: flex; align-items: center; justify-content: center;
       transition: background 0.15s; flex-shrink: 0;
     }
-    .chip:not(.rejected) .chip-toggle { background: #bbf7d0; color: #166534; }
+    .chip:not(.rejected) .chip-toggle { background: #e2e8f0; color: #475569; }
     .chip:not(.rejected) .chip-toggle:hover { background: #fecaca; color: #dc2626; }
     .chip.rejected .chip-toggle { background: #e2e8f0; color: #94a3b8; }
     .chip.rejected .chip-toggle:hover { background: #bbf7d0; color: #166534; }
@@ -147,8 +145,8 @@
   <div id="error-box" class="error-box" style="display:none"></div>
 
   <div class="field">
-    <label>Titel <span class="hint">(optional – wird automatisch vorgeschlagen)</span></label>
-    <input type="text" id="title-input" placeholder="Artikel-Titel eingeben oder leer lassen..." />
+    <label>Titel (optional)</label>
+    <input type="text" id="title-input" placeholder="Titel eingeben" />
   </div>
 
   <div class="field">
@@ -167,7 +165,6 @@
   <div id="review-section">
     <div class="review-header">
       <h2>Metadaten-Vorschläge <span class="accepted-count" id="accepted-count"></span></h2>
-      <button class="btn btn-secondary" onclick="handleReset()">Neu analysieren</button>
     </div>
 
     <div class="review-card">
@@ -202,8 +199,8 @@
     </div>
 
     <div class="review-actions">
-      <button class="btn btn-secondary" onclick="handleReset()">Abbrechen</button>
-      <button class="btn btn-pdf" id="pdf-btn" onclick="exportPDF()">
+      <button class="btn btn-secondary" onclick="handleReset()">Schließen</button>
+      <button class="btn btn-primary" id="pdf-btn" onclick="exportPDF()">
         Als PDF exportieren
       </button>
     </div>
@@ -218,6 +215,7 @@
     items: []   // { id, category, label, code, accepted }
   }
   let idSeq = 0
+  const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
 
   // ── Char counter ─────────────────────────────────────────────────────────
   document.getElementById('article-text').addEventListener('input', function () {
@@ -250,7 +248,6 @@
       state.items = []
       idSeq = 0
 
-      const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
       const add = (category, label, code) => {
         state.items.push({ id: idSeq++, category, label: capitalize(label), code: code || null, accepted: true })
       }
@@ -288,7 +285,7 @@
             ${item.code ? `<span class="chip-code">${item.code}</span>` : ''}
             <span>${escHtml(item.label)}</span>
             <button class="chip-toggle" onclick="toggleItem(${item.id})" title="${item.accepted ? 'Ablehnen' : 'Akzeptieren'}">
-              ${item.accepted ? '✓' : '✗'}
+              ✗
             </button>
           </div>
         `).join('')
@@ -304,7 +301,7 @@
     const el = document.getElementById('chip-' + id)
     const toggle = el.querySelector('.chip-toggle')
     el.className = 'chip ' + (item.accepted ? '' : 'rejected')
-    toggle.innerHTML = item.accepted ? '✓' : '✗'
+    toggle.innerHTML = '✗'
     toggle.title = item.accepted ? 'Ablehnen' : 'Akzeptieren'
     updateAcceptedCount()
   }
