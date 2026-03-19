@@ -248,6 +248,7 @@
       state.text = text
       state.title = titleOverride || data.title || 'Ohne Titel'
       state.items = []
+      idSeq = 0
 
       const add = (category, label, code) => {
         state.items.push({ id: idSeq++, category, label, code: code || null, accepted: true })
@@ -300,9 +301,10 @@
     if (!item) return
     item.accepted = !item.accepted
     const el = document.getElementById('chip-' + id)
+    const toggle = el.querySelector('.chip-toggle')
     el.className = 'chip ' + (item.accepted ? '' : 'rejected')
-    el.querySelector('.chip-toggle').innerHTML = item.accepted ? '✓' : '✗'
-    el.querySelector('.chip-toggle').title = item.accepted ? 'Ablehnen' : 'Akzeptieren'
+    toggle.innerHTML = item.accepted ? '✓' : '✗'
+    toggle.title = item.accepted ? 'Ablehnen' : 'Akzeptieren'
     updateAcceptedCount()
   }
 

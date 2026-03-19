@@ -12,6 +12,15 @@ _genres = json.loads((_iptc_dir / "genres.json").read_text())
 _valid_topic_codes = {t["code"] for t in _topics}
 _valid_genre_codes = {g["code"] for g in _genres}
 
+# Pre-serialized once at startup — not re-computed per request
+_topics_json = json.dumps(_topics)
+_genres_json = json.dumps(_genres)
+
+_client = OpenAI(
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    base_url="https://openrouter.ai/api/v1",
+)
+
 
 def _build_system_prompt() -> str:
     return f"""You are a professional news metadata specialist trained in IPTC standards.
@@ -31,10 +40,10 @@ RESPONSE SCHEMA:
 }}
 
 VALID IPTC MEDIA TOPICS (use ONLY codes from this list):
-{json.dumps(_topics)}
+{_topics_json}
 
 VALID GENRE CODES (use ONLY codes from this list):
-{json.dumps(_genres)}
+{_genres_json}
 
 Rules:
 - title: 3–10 word descriptive title summarizing the article
@@ -50,12 +59,7 @@ Rules:
 
 
 def analyze_article(text: str) -> dict:
-    client = OpenAI(
-        api_key=os.getenv("OPENROUTER_API_KEY"),
-        base_url="https://openrouter.ai/api/v1",
-    )
-
-    response = client.chat.completions.create(
+    response = _client.chat.completions.create(
         model=MODEL,
         max_tokens=1024,
         temperature=0,

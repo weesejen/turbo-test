@@ -1,6 +1,5 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 import os
@@ -18,15 +17,16 @@ class AnalyzeRequest(BaseModel):
 
 @app.post("/api/analyze")
 async def analyze(req: AnalyzeRequest):
-    if not req.text.strip():
+    text = req.text.strip()
+    if not text:
         raise HTTPException(status_code=400, detail="text is required")
-    if len(req.text) > 50000:
+    if len(text) > 50000:
         raise HTTPException(status_code=400, detail="text must be under 50,000 characters")
     if not os.getenv("OPENROUTER_API_KEY"):
         raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY not configured")
 
     try:
-        result = analyze_article(req.text.strip())
+        result = analyze_article(text)
         return result
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
