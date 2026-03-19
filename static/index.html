@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTC Metadata Editor</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 24px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; color: #1d4ed8; }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 24px; }
+
+    label { display: block; font-size: 0.85rem; font-weight: 500; color: #475569; margin-bottom: 6px; }
+    .hint { font-size: 0.75rem; color: #94a3b8; font-weight: 400; }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px #bfdbfe44; }
+
+    textarea { min-height: 380px; resize: vertical; line-height: 1.6; font-family: monospace; }
+
+    .char-count { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; text-align: right; }
+
+    .field { margin-bottom: 20px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 8px; font-size: 0.875rem;
+      font-weight: 500; border: none; cursor: pointer; transition: background 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-secondary { background: #f1f5f9; color: #475569; }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-pdf { background: #16a34a; color: white; }
+    .btn-pdf:hover:not(:disabled) { background: #15803d; }
+
+    .btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 8px; padding: 12px 16px;
+      font-size: 0.875rem; color: #dc2626; margin-bottom: 20px;
+    }
+
+    /* Review section */
+    #review-section { display: none; margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 32px; }
+
+    .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .review-header h2 { margin-bottom: 0; }
+    .accepted-count { font-size: 0.85rem; color: #64748b; }
+
+    .review-card {
+      background: white; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 24px;
+    }
+
+    .group { margin-bottom: 24px; }
+    .group:last-child { margin-bottom: 0; }
+
+    .group-title {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #64748b; margin-bottom: 10px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem;
+      border: 1px solid #86efac; background: #f0fdf4; color: #166534;
+      transition: all 0.15s;
+    }
+    .chip.rejected {
+      border-color: #e2e8f0; background: #f8fafc; color: #94a3b8;
+      text-decoration: line-through;
+    }
+    .chip-code { font-size: 0.7rem; font-family: monospace; opacity: 0.6; }
+
+    .chip-toggle {
+      width: 18px; height: 18px; border-radius: 50%; border: none;
+      cursor: pointer; font-size: 0.7rem; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s; flex-shrink: 0;
+    }
+    .chip:not(.rejected) .chip-toggle { background: #bbf7d0; color: #166534; }
+    .chip:not(.rejected) .chip-toggle:hover { background: #fecaca; color: #dc2626; }
+    .chip.rejected .chip-toggle { background: #e2e8f0; color: #94a3b8; }
+    .chip.rejected .chip-toggle:hover { background: #bbf7d0; color: #166534; }
+
+    .empty-note { font-size: 0.85rem; color: #94a3b8; font-style: italic; }
+
+    .review-actions {
+      display: flex; justify-content: flex-end; gap: 10px;
+      margin-top: 24px; padding-top: 20px; border-top: 1px solid #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>IPTC Metadata Editor</h1>
+</header>
+
+<main>
+  <h2>Artikel analysieren</h2>
+
+  <div id="error-box" class="error-box" style="display:none"></div>
+
+  <div class="field">
+    <label>Titel <span class="hint">(optional – wird automatisch vorgeschlagen)</span></label>
+    <input type="text" id="title-input" placeholder="Artikel-Titel eingeben oder leer lassen..." />
+  </div>
+
+  <div class="field">
+    <label>Artikeltext</label>
+    <textarea id="article-text" placeholder="Artikeltext hier einfügen oder eingeben..."></textarea>
+    <div class="char-count"><span id="char-count">0</span> Zeichen</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="analyze-btn" onclick="handleAnalyze()">
+      Analysieren
+    </button>
+  </div>
+
+  <!-- Review Section -->
+  <div id="review-section">
+    <div class="review-header">
+      <h2>Metadaten-Vorschläge <span class="accepted-count" id="accepted-count"></span></h2>
+      <button class="btn btn-secondary" onclick="handleReset()">Neu analysieren</button>
+    </div>
+
+    <div class="review-card">
+      <div class="group" id="group-subjects">
+        <div class="group-title">Subjects / Themen</div>
+        <div class="chips" id="chips-subjects"></div>
+      </div>
+      <div class="group" id="group-keywords">
+        <div class="group-title">Keywords</div>
+        <div class="chips" id="chips-keywords"></div>
+      </div>
+      <div class="group" id="group-genre">
+        <div class="group-title">Genre</div>
+        <div class="chips" id="chips-genre"></div>
+      </div>
+      <div class="group" id="group-persons">
+        <div class="group-title">Personen</div>
+        <div class="chips" id="chips-persons"></div>
+      </div>
+      <div class="group" id="group-places">
+        <div class="group-title">Orte</div>
+        <div class="chips" id="chips-places"></div>
+      </div>
+      <div class="group" id="group-organizations">
+        <div class="group-title">Organisationen</div>
+        <div class="chips" id="chips-organizations"></div>
+      </div>
+    </div>
+
+    <div class="review-actions">
+      <button class="btn btn-secondary" onclick="handleReset()">Abbrechen</button>
+      <button class="btn btn-pdf" id="pdf-btn" onclick="exportPDF()">
+        Als PDF exportieren
+      </button>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── State ────────────────────────────────────────────────────────────────
+  let state = {
+    title: '',
+    text: '',
+    items: []   // { id, category, label, code, accepted }
+  }
+  let idSeq = 0
+
+  // ── Char counter ─────────────────────────────────────────────────────────
+  document.getElementById('article-text').addEventListener('input', function () {
+    document.getElementById('char-count').textContent = this.value.length.toLocaleString('de')
+  })
+
+  // ── Analyze ──────────────────────────────────────────────────────────────
+  async function handleAnalyze() {
+    const text = document.getElementById('article-text').value.trim()
+    const titleOverride = document.getElementById('title-input').value.trim()
+
+    if (text.length < 50) return showError('Bitte mindestens 50 Zeichen eingeben.')
+    hideError()
+
+    const btn = document.getElementById('analyze-btn')
+    btn.disabled = true
+    btn.innerHTML = '<span class="spinner"></span> Analysiere...'
+
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || 'Analyse fehlgeschlagen')
+
+      state.text = text
+      state.title = titleOverride || data.title || 'Ohne Titel'
+      state.items = []
+
+      const add = (category, label, code) => {
+        state.items.push({ id: idSeq++, category, label, code: code || null, accepted: true })
+      }
+
+      ;(data.subjects || []).forEach(s => add('subjects', s.label, s.code))
+      ;(data.keywords || []).forEach(k => add('keywords', k, null))
+      if (data.genre) add('genre', data.genre.label, data.genre.code)
+      ;(data.persons || []).forEach(p => add('persons', p, null))
+      ;(data.places || []).forEach(p => add('places', p, null))
+      ;(data.organizations || []).forEach(o => add('organizations', o, null))
+
+      renderReview()
+      document.getElementById('review-section').style.display = 'block'
+      document.getElementById('review-section').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } catch (err) {
+      showError(err.message)
+    } finally {
+      btn.disabled = false
+      btn.innerHTML = 'Analysieren'
+    }
+  }
+
+  // ── Render chips ─────────────────────────────────────────────────────────
+  function renderReview() {
+    const categories = ['subjects', 'keywords', 'genre', 'persons', 'places', 'organizations']
+    categories.forEach(cat => {
+      const container = document.getElementById('chips-' + cat)
+      const items = state.items.filter(i => i.category === cat)
+      if (items.length === 0) {
+        container.innerHTML = '<span class="empty-note">Keine Vorschläge</span>'
+      } else {
+        container.innerHTML = items.map(item => `
+          <div class="chip ${item.accepted ? '' : 'rejected'}" id="chip-${item.id}">
+            ${item.code ? `<span class="chip-code">${item.code}</span>` : ''}
+            <span>${escHtml(item.label)}</span>
+            <button class="chip-toggle" onclick="toggleItem(${item.id})" title="${item.accepted ? 'Ablehnen' : 'Akzeptieren'}">
+              ${item.accepted ? '✓' : '✗'}
+            </button>
+          </div>
+        `).join('')
+      }
+    })
+    updateAcceptedCount()
+  }
+
+  function toggleItem(id) {
+    const item = state.items.find(i => i.id === id)
+    if (!item) return
+    item.accepted = !item.accepted
+    const el = document.getElementById('chip-' + id)
+    el.className = 'chip ' + (item.accepted ? '' : 'rejected')
+    el.querySelector('.chip-toggle').innerHTML = item.accepted ? '✓' : '✗'
+    el.querySelector('.chip-toggle').title = item.accepted ? 'Ablehnen' : 'Akzeptieren'
+    updateAcceptedCount()
+  }
+
+  function updateAcceptedCount() {
+    const accepted = state.items.filter(i => i.accepted).length
+    document.getElementById('accepted-count').textContent = `(${accepted} akzeptiert)`
+    document.getElementById('pdf-btn').disabled = accepted === 0
+  }
+
+  // ── Reset ────────────────────────────────────────────────────────────────
+  function handleReset() {
+    document.getElementById('review-section').style.display = 'none'
+    state.items = []
+  }
+
+  // ── PDF Export ───────────────────────────────────────────────────────────
+  function exportPDF() {
+    const { jsPDF } = window.jspdf
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+
+    const accepted = state.items.filter(i => i.accepted)
+    const pageW = doc.internal.pageSize.getWidth()
+    const margin = 20
+    const contentW = pageW - margin * 2
+    let y = margin
+
+    // Header
+    doc.setFontSize(18)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(29, 78, 216)
+    doc.text('IPTC Metadata', margin, y)
+    y += 10
+
+    // Title
+    doc.setFontSize(13)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(30, 41, 59)
+    const titleLines = doc.splitTextToSize(state.title, contentW)
+    doc.text(titleLines, margin, y)
+    y += titleLines.length * 7 + 4
+
+    // Date
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(100, 116, 139)
+    doc.text(new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }), margin, y)
+    y += 10
+
+    // Divider
+    doc.setDrawColor(226, 232, 240)
+    doc.setLineWidth(0.4)
+    doc.line(margin, y, pageW - margin, y)
+    y += 8
+
+    // Sections
+    const sections = [
+      { key: 'subjects',      label: 'Subjects / Themen',  showCode: true  },
+      { key: 'keywords',      label: 'Keywords',            showCode: false },
+      { key: 'genre',         label: 'Genre',               showCode: true  },
+      { key: 'persons',       label: 'Personen',            showCode: false },
+      { key: 'places',        label: 'Orte',                showCode: false },
+      { key: 'organizations', label: 'Organisationen',      showCode: false },
+    ]
+
+    sections.forEach(section => {
+      const items = accepted.filter(i => i.category === section.key)
+      if (items.length === 0) return
+
+      // Check page overflow
+      if (y > 260) { doc.addPage(); y = margin }
+
+      // Section title
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(100, 116, 139)
+      doc.text(section.label.toUpperCase(), margin, y)
+      y += 6
+
+      // Items
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(30, 41, 59)
+
+      items.forEach(item => {
+        if (y > 270) { doc.addPage(); y = margin }
+        const text = section.showCode && item.code
+          ? `${item.code}  ${item.label}`
+          : `• ${item.label}`
+        const lines = doc.splitTextToSize(text, contentW - 4)
+        doc.text(lines, margin + 2, y)
+        y += lines.length * 5.5
+      })
+      y += 6
+    })
+
+    // Article text (optional section)
+    if (y < 240 && state.text) {
+      doc.setDrawColor(226, 232, 240)
+      doc.line(margin, y, pageW - margin, y)
+      y += 8
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(100, 116, 139)
+      doc.text('ARTIKELTEXT', margin, y)
+      y += 6
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8.5)
+      doc.setTextColor(51, 65, 85)
+      const textLines = doc.splitTextToSize(state.text, contentW)
+      const maxLines = Math.floor((280 - y) / 4.5)
+      const displayLines = textLines.slice(0, maxLines)
+      doc.text(displayLines, margin, y)
+      if (textLines.length > maxLines) {
+        y += displayLines.length * 4.5 + 4
+        doc.setTextColor(148, 163, 184)
+        doc.text('[...]', margin, y)
+      }
+    }
+
+    const filename = state.title.replace(/[^a-zA-Z0-9äöüÄÖÜß\s-]/g, '').trim().replace(/\s+/g, '_') || 'artikel'
+    doc.save(`${filename}_metadaten.pdf`)
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById('error-box')
+    el.textContent = msg
+    el.style.display = 'block'
+  }
+  function hideError() {
+    document.getElementById('error-box').style.display = 'none'
+  }
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[
+  { "code": "basartcl", "label": "Background/Analysis" },
+  { "code": "biog",     "label": "Biography" },
+  { "code": "calendr",  "label": "Calendar/Diary" },
+  { "code": "feature",  "label": "Feature" },
+  { "code": "interview","label": "Interview" },
+  { "code": "news",     "label": "News" },
+  { "code": "obituary", "label": "Obituary" },
+  { "code": "opinion",  "label": "Opinion/Editorial" },
+  { "code": "pressrl",  "label": "Press Release" },
+  { "code": "profile",  "label": "Profile" },
+  { "code": "review",   "label": "Review" },
+  { "code": "satire",   "label": "Satire/Humour" },
+  { "code": "sidebar",  "label": "Sidebar" },
+  { "code": "summary",  "label": "Summary" },
+  { "code": "transcript","label": "Transcript" }
+]
